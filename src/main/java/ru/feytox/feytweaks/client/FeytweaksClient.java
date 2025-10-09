@@ -73,7 +73,7 @@ public class FeytweaksClient implements ClientModInitializer {
                 && signPos.getSquaredDistance(MinecraftClient.getInstance().player.getPos()) > Math.pow(FTConfig.textDistance, 2);
     }
 
-    public static boolean shouldRenderBeam(BeaconBlockEntity beaconBlockEntity) {
+    public static boolean shouldRenderBeam(BlockEntity beaconBlockEntity) {
         ClientPlayerEntity player = MinecraftClient.getInstance().player;
         if (player == null) return true;
 

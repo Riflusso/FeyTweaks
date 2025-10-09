@@ -4,12 +4,14 @@ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalLongRef;
-import net.minecraft.block.entity.BeaconBlockEntity;
+import net.minecraft.block.entity.BeamEmitter;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.BeaconBlockEntityRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.Vec3d;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -18,12 +20,12 @@ import ru.feytox.feytweaks.client.FTConfig;
 import ru.feytox.feytweaks.client.FeytweaksClient;
 
 @Mixin(BeaconBlockEntityRenderer.class)
-public class BeaconBlockEntityRendererMixin {
+public class BeaconBlockEntityRendererMixin<T extends BlockEntity & BeamEmitter> {
 
-    @Inject(method = "render(Lnet/minecraft/block/entity/BeaconBlockEntity;FLnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;II)V",
+    @Inject(method = "render",
             at = @At("HEAD"), cancellable = true)
-    public void onRender(BeaconBlockEntity beaconBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j, CallbackInfo ci) {
-        if (FeytweaksClient.shouldRenderBeam(beaconBlockEntity) || (!FeytweaksClient.isOnScreen(beaconBlockEntity)
+    public void onRender(T entity, float tickProgress, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, Vec3d cameraPos, CallbackInfo ci) {
+        if (FeytweaksClient.shouldRenderBeam(entity) || (!FeytweaksClient.isOnScreen(entity)
                 && FTConfig.beaconCulling)) {
             ci.cancel();
         }

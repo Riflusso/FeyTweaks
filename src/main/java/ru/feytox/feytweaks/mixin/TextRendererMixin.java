@@ -37,10 +37,10 @@ public class TextRendererMixin {
         Matrix4f matrix4f = new Matrix4f(matrix);
         TextRenderer textRenderer = ((TextRenderer)(Object) this);
         if (shadow) {
-            ((TextRendererAccessor) textRenderer).callDrawLayer(text, x, y, color, true, matrix, vertexConsumerProvider, TextRenderer.TextLayerType.NORMAL, 0, light);
+            ((TextRendererAccessor) textRenderer).callDraw(text, x, y, color, true, matrix, vertexConsumerProvider, TextRenderer.TextLayerType.NORMAL, 0, light);
             matrix4f.translate(new Vector3f(0.0F, 0.0F, 0.03F));
         }
-        ((TextRendererAccessor) textRenderer).callDrawLayer(text, x, y, color, false, matrix, vertexConsumerProvider, TextRenderer.TextLayerType.NORMAL, 0, light);
+        ((TextRendererAccessor) textRenderer).callDraw(text, x, y, color, false, matrix, vertexConsumerProvider, TextRenderer.TextLayerType.NORMAL, 0, light);
     }
 
 
@@ -63,10 +63,9 @@ public class TextRendererMixin {
             Matrix4f matrix4f = new Matrix4f(matrix);
             matrix4f.translate(new Vector3f(0.0F, 0.0F, 0.0051F));
 
-            TextRenderer.Drawer drawer = ((TextRenderer) (Object) this).new Drawer(vertexConsumers, x, y,
-                    TextRendererAccessor.callTweakTransparency(color), false, matrix4f, TextRenderer.TextLayerType.NORMAL, light);
+            TextRenderer.Drawer drawer = ((TextRenderer) (Object) this).new Drawer(x, y, color, light, false);
             text.accept(drawer);
-            drawer.drawLayer(0, x);
+            drawer.draw(TextRenderer.GlyphDrawer.drawing(vertexConsumers, matrix, TextRenderer.TextLayerType.NORMAL, light));
 
             ci.cancel();
         }
