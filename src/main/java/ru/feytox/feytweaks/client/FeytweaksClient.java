@@ -5,21 +5,22 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SignText;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.render.Frustum;
+import net.minecraft.client.render.block.entity.state.BlockEntityRenderState;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 import ru.feytox.feytweaks.SignTextPosition;
-import ru.feytox.feytweaks.mixin.accessors.WorldRendererAccessor;
+import ru.feytox.feytweaks.WorldRendererExtension;
 
 @Environment(EnvType.CLIENT)
 public class FeytweaksClient implements ClientModInitializer {
@@ -31,7 +32,7 @@ public class FeytweaksClient implements ClientModInitializer {
         KeyBinding openConfigKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key." + MOD_ID + ".openConfigKey",
                 InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_UNKNOWN,
-                "feytweaks.midnightconfig.title"));
+                KeyBinding.Category.create(Identifier.of(MOD_ID,"midnightconfig.title"))));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openConfigKey.wasPressed()) {
@@ -46,9 +47,9 @@ public class FeytweaksClient implements ClientModInitializer {
         return signTextPosition.ft_getSignPosition();
     }
 
-    public static boolean isOnScreen(BeaconBlockEntity beaconBlockEntity) {
-        Frustum frustum = ((WorldRendererAccessor) MinecraftClient.getInstance().worldRenderer).getFrustum();
-        BlockPos blockPos = beaconBlockEntity.getPos();
+    public static boolean isOnScreen(BlockEntityRenderState beaconBlockEntity) {
+        Frustum frustum = ((WorldRendererExtension) MinecraftClient.getInstance().worldRenderer).getFrustum();
+        BlockPos blockPos = beaconBlockEntity.pos;
         Box box = new Box(blockPos.getX() - 1.0, blockPos.getY() - 1.0, blockPos.getZ() - 1.0, blockPos.getX() + 1.0, 319 - blockPos.getY(), blockPos.getZ() + 1.0);
         return frustum.isVisible(box);
     }
@@ -58,7 +59,7 @@ public class FeytweaksClient implements ClientModInitializer {
     }
 
     public static boolean isOnScreen(BlockPos blockPos) {
-        Frustum frustum = ((WorldRendererAccessor) MinecraftClient.getInstance().worldRenderer).getFrustum();
+        Frustum frustum = ((WorldRendererExtension) MinecraftClient.getInstance().worldRenderer).getFrustum();
         Box box = new Box(blockPos.getX() - 1.0, blockPos.getY() - 1.0, blockPos.getZ() - 1.0, blockPos.getX() + 1.0, blockPos.getY() + 1.0, blockPos.getZ() + 1.0);
         return frustum.isVisible(box);
 
@@ -70,16 +71,16 @@ public class FeytweaksClient implements ClientModInitializer {
         if (signPos == null || player == null) return true;
 
         return FTConfig.toggleMod && FTConfig.hideTexts
-                && signPos.getSquaredDistance(MinecraftClient.getInstance().player.getPos()) > Math.pow(FTConfig.textDistance, 2);
+                && signPos.getSquaredDistance(MinecraftClient.getInstance().player.getBlockPos()) > Math.pow(FTConfig.textDistance, 2);
     }
 
-    public static boolean shouldRenderBeam(BlockEntity beaconBlockEntity) {
+    public static boolean shouldRenderBeam(BlockEntityRenderState beaconBlockEntity) {
         ClientPlayerEntity player = MinecraftClient.getInstance().player;
         if (player == null) return true;
 
-        BlockPos pos = beaconBlockEntity.getPos();
+        BlockPos pos = beaconBlockEntity.pos;
         return FTConfig.toggleMod && FTConfig.hideBeam
-                && squared2dDistanceTo(Vec3d.ofCenter(pos), player.getPos()) > Math.pow(FTConfig.beamDistance, 2);
+                && squared2dDistanceTo(Vec3d.ofCenter(pos), player.getEntityPos()) > Math.pow(FTConfig.beamDistance, 2);
     }
 
     private static double squared2dDistanceTo(Vec3d pos1, Vec3d pos2) {

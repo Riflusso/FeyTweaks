@@ -63,9 +63,9 @@ public class TextRendererMixin {
             Matrix4f matrix4f = new Matrix4f(matrix);
             matrix4f.translate(new Vector3f(0.0F, 0.0F, 0.0051F));
 
-            TextRenderer.Drawer drawer = ((TextRenderer) (Object) this).new Drawer(x, y, color, light, false);
+            TextRenderer.Drawer drawer = ((TextRenderer) (Object) this).new Drawer(x, y, color, false, false);
             text.accept(drawer);
-            drawer.draw(TextRenderer.GlyphDrawer.drawing(vertexConsumers, matrix, TextRenderer.TextLayerType.NORMAL, light));
+            drawer.draw(TextRenderer.GlyphDrawer.drawing(vertexConsumers, matrix, TextRenderer.TextLayerType.POLYGON_OFFSET, light));
 
             ci.cancel();
         }
